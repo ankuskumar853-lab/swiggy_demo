@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nehu Restaurant</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#f5f5f5;
+}
+
+header{
+background:#ff5722;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h2{
+font-size:24px;
+}
+
+button{
+padding:10px 18px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+background:#ff5722;
+color:white;
+font-size:15px;
+}
+
+button:hover{
+background:#e64a19;
+}
+
+.container{
+width:95%;
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.restaurant{
+background:white;
+border-radius:10px;
+padding:15px;
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.restaurant h3{
+margin-bottom:10px;
+color:#ff5722;
+}
+
+.hidden{
+display:none;
+}
+
+nav{
+margin-top:20px;
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+}
+
+nav button{
+background:#333;
+}
+
+#message{
+margin:15px 0;
+font-weight:bold;
+color:green;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h2>🍔 Nehu Restaurant</h2>
+
+<div>
+
+<button onclick="showLogin()">Login</button>
+
+<button onclick="showRegister()">Register</button>
+
+<button onclick="logout()">Logout</button>
+
+</div>
+
+</header>
+
+<div class="container">
+
+<div id="message"></div>
+
+<!-- LOGIN -->
+
+<div id="loginCard" class="card">
+
+<h2>Login</h2>
+
+
+
+<input
+type="email"
+id="loginEmail"
+placeholder="Email">
+
+<input
+type="password"
+id="loginPassword"
+placeholder="Password">
+
+<button onclick="login()">
+Login
+</button>
+
+</div>
+
+<!-- REGISTER -->
+
+<div
+id="registerCard"
+class="card hidden">
+
+<h2>Create Account</h2>
+
+<input
+id="regName"
+placeholder="Name">
+
+<input
+id="regEmail"
+placeholder="Email">
+
+<input
+type="password"
+id="regPassword"
+placeholder="Password">
+
+<button onclick="register()">
+Register
+</button>
+
+</div>
+
+<!-- HOME -->
+
+<div
+id="home"
+class="hidden">
+
+
+
+<h2>Restaurants</h2>
+<input
+type="text"
+id="searchBox"
+placeholder="Search Restaurant or Cuisine"
+onkeyup="searchRestaurants()">
+
+<button onclick="findNearby()">
+📍 Nearby Restaurants
+</button>
+
+<br><br>
+
+<div
+
+id="restaurants"
+class="grid">
+
+</div>
+
+<h2 style="margin-top:40px">
+My Orders
+</h2>
+
+<div
+id="orders">
+
+</div>
+
+</div>
+
+<div id="adminPanel" class="hidden">
+
+<div class="card">
+
+<h2>👨‍💼 Admin Dashboard</h2>
+
+<h3>Add Restaurant</h3>
+
+<input id="rname" placeholder="Restaurant Name">
+
+<input id="rcity" placeholder="City">
+
+<input id="rcuisine" placeholder="Cuisine">
+
+<input id="rlat" placeholder="Latitude">
+
+<input id="rlon" placeholder="Longitude">
+
+<button onclick="addRestaurant()">
+
+Add Restaurant
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>All Orders</h2>
+
+<div id="adminOrders"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const API="http://127.0.0.1:8000";
+
+let token=localStorage.getItem("token") || "";
+
+function showMessage(msg,color="green"){
+document.getElementById("message").innerHTML=msg;
+document.getElementById("message").style.color=color;
+}
+
+function showLogin(){
+document.getElementById("loginCard").classList.remove("hidden");
+document.getElementById("registerCard").classList.add("hidden");
+}
+
+function showRegister(){
+document.getElementById("registerCard").classList.remove("hidden");
+document.getElementById("loginCard").classList.add("hidden");
+}
+
+function logout(){
+
+localStorage.removeItem("token");
+localStorage.removeItem("isAdmin");
+localStorage.removeItem("name");
+
+location.reload();
+
+}
+
+async function register(){
+
+let name=document.getElementById("regName").value;
+let email=document.getElementById("regEmail").value;
+let password=document.getElementById("regPassword").value;
+
+let res=await fetch(API+"/auth/register",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name:name,
+email:email,
+password:password
+
+})
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+showMessage("Registration Successful");
+
+showLogin();
+
+}else{
+
+showMessage(data.detail,"red");
+
+}
+
+}
+
+async function login(){
+
+let email=document.getElementById("loginEmail").value;
+let password=document.getElementById("loginPassword").value;
+
+let form=new URLSearchParams();
+
+form.append("username",email);
+form.append("password",password);
+
+let res=await fetch(API+"/auth/login",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+
+body:form
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+token=data.access_token;
+
+localStorage.setItem("token",token);
+localStorage.setItem("isAdmin",data.is_admin);
+localStorage.setItem("name",data.name);
+
+showMessage("Welcome "+data.name);
+
+document.getElementById("loginCard").classList.add("hidden");
+document.getElementById("registerCard").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+
+loadRestaurants();
+loadOrders();
+if(localStorage.getItem("isAdmin")=="true"){
+
+document.getElementById("adminPanel").classList.remove("hidden");
+
+loadAdminOrders();
+
+}
+
+if(data.is_admin){
+
+document.getElementById("adminPanel").classList.remove("hidden");
+
+loadAdminOrders();
+
+}
+
+}else{
+
+showMessage(data.detail,"red");
+
+}
+
+}
+
+window.onload=function(){
+
+if(localStorage.getItem("token")){
+
+token=localStorage.getItem("token");
+
+document.getElementById("loginCard").classList.add("hidden");
+document.getElementById("registerCard").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+
+loadRestaurants();
+loadOrders();
+
+
+if(localStorage.getItem("isAdmin")=="true"){
+
+document.getElementById("adminPanel").classList.remove("hidden");
+
+loadAdminOrders();
+
+}
+
+}
+
+}
+// ==========================
+// Load Restaurants
+// ==========================
+
+async function loadRestaurants(){
+
+let res = await fetch(API+"/restaurants");
+
+let restaurants = await res.json();
+
+showRestaurants(restaurants);
+
+}
+
+// ==========================
+// Place Order
+// ==========================
+
+async function placeOrder(id){
+
+let items=document.getElementById("items"+id).value;
+
+let price=document.getElementById("price"+id).value;
+
+if(items==""){
+
+alert("Enter food items");
+
+return;
+
+}
+
+if(price==""){
+
+alert("Enter total price");
+
+return;
+
+}
+
+let res=await fetch(API+"/orders",{
+
+method:"POST",
+
+headers:{
+
+"Authorization":"Bearer "+token,
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+restaurant_id:id,
+
+items:items,
+
+total_price:Number(price)
+
+})
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+alert("Order Placed Successfully");
+
+loadOrders();
+
+}else{
+
+alert(data.detail);
+
+}
+
+}
+
+// ==========================
+// Load My Orders
+// ==========================
+
+async function loadOrders(){
+
+let res=await fetch(API+"/orders",{
+
+headers:{
+"Authorization":"Bearer "+token
+}
+
+});
+
+let data=await res.json();
+
+let html="";
+
+if(data.length==0){
+
+html="<h3>No Orders Yet</h3>";
+
+}else{
+
+data.forEach(o=>{
+
+html+=`
+
+<div class="card">
+
+<h3>Order #${o.id}</h3>
+
+<p><b>Restaurant ID :</b> ${o.restaurant_id}</p>
+
+<p><b>Items :</b> ${o.items}</p>
+
+<p><b>Total :</b> ₹${o.total_price}</p>
+
+<p><b>Status :</b> ${o.status}</p>
+
+<button onclick="payNow(${o.id})">
+
+Pay Now
+
+</button>
+
+`;
+
+if(o.status=="placed"){
+
+html+=`
+
+<button
+style="margin-left:10px;background:red"
+onclick="cancelOrder(${o.id})">
+
+Cancel
+
+</button>
+
+`;
+
+}
+
+html+=`
+
+</div>
+
+`;
+
+});
+
+}
+
+document.getElementById("orders").innerHTML=html;
+
+}
+
+// ==========================
+// Cancel Order
+// ==========================
+
+async function cancelOrder(id){
+
+let res=await fetch(API+"/orders/"+id+"/cancel",{
+
+method:"PATCH",
+
+headers:{
+"Authorization":"Bearer "+token
+}
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+alert("Order Cancelled");
+
+loadOrders();
+
+}else{
+
+alert(data.detail);
+
+}
+
+}
+
+// ==========================
+// Payment
+// ==========================
+
+async function payNow(id){
+
+let method=prompt(
+
+"Payment Method\n\nupi\ncard\nwallet\ncod",
+
+"upi"
+
+);
+
+if(method==null)return;
+
+let res=await fetch(API+"/payments",{
+
+method:"POST",
+
+headers:{
+
+"Authorization":"Bearer "+token,
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+order_id:id,
+
+method:method
+
+})
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+alert(
+
+"Payment Successful\n\nTransaction ID:\n"+
+
+data.transaction_id
+
+);
+
+}else{
+
+alert(data.detail);
+
+}
+
+}
+// ==========================
+// Search Restaurants
+// ==========================
+
+async function searchRestaurants(){
+
+let value=document.getElementById("searchBox").value;
+
+let res=await fetch(API+"/restaurants/search?query="+encodeURIComponent(value));
+
+let data=await res.json();
+
+showRestaurants(data);
+
+}
+
+// ==========================
+// Common Restaurant Renderer
+// ==========================
+
+function showRestaurants(restaurants){
+
+let html="";
+
+restaurants.forEach(r=>{
+
+html+=`
+
+<div class="restaurant">
+
+<h3>${r.name}</h3>
+
+<p><b>City:</b> ${r.city}</p>
+
+<p><b>Cuisine:</b> ${r.cuisine}</p>
+
+<input
+id="items${r.id}"
+placeholder="Food Items">
+
+<input
+type="number"
+id="price${r.id}"
+placeholder="Total Price">
+
+<button onclick="placeOrder(${r.id})">
+
+Order Now
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("restaurants").innerHTML=html;
+
+}
+
+// ==========================
+// Nearby Restaurants
+// ==========================
+
+function findNearby(){
+
+if(!navigator.geolocation){
+
+alert("Geolocation not supported.");
+
+return;
+
+}
+
+navigator.geolocation.getCurrentPosition(loadNearby);
+
+}
+
+// =======================
+// Add Restaurant
+// =======================
+
+async function addRestaurant(){
+
+let body={
+
+name:document.getElementById("rname").value,
+
+city:document.getElementById("rcity").value,
+
+cuisine:document.getElementById("rcuisine").value,
+
+latitude:Number(document.getElementById("rlat").value),
+
+longitude:Number(document.getElementById("rlon").value)
+
+};
+
+let res=await fetch(API+"/admin/restaurants",{
+
+method:"POST",
+
+headers:{
+
+"Authorization":"Bearer "+token,
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify(body)
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+alert("Restaurant Added");
+
+loadRestaurants();
+
+}else{
+
+alert(data.detail);
+
+}
+
+}
+
+
+
+// =======================
+// Admin Orders
+// =======================
+
+async function loadAdminOrders(){
+
+let res=await fetch(API+"/admin/orders",{
+
+headers:{
+
+Authorization:"Bearer "+token
+
+}
+
+});
+
+let data=await res.json();
+
+let html="";
+
+data.forEach(o=>{
+
+html+=`
+
+<div class="card">
+
+<h3>Order #${o.id}</h3>
+
+<p>User : ${o.user_id}</p>
+
+<p>Restaurant : ${o.restaurant_id}</p>
+
+<p>${o.items}</p>
+
+<p>Status : ${o.status}</p>
+
+<select id="status${o.id}">
+
+<option>placed</option>
+
+<option>preparing</option>
+
+<option>out_for_delivery</option>
+
+<option>delivered</option>
+
+<option>cancelled</option>
+
+</select>
+
+<button onclick="updateStatus(${o.id})">
+
+Update
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("adminOrders").innerHTML=html;
+
+}
+
+
+
+// =======================
+// Update Status
+// =======================
+
+async function updateStatus(id){
+
+let status=document.getElementById("status"+id).value;
+
+let res=await fetch(API+"/admin/orders/"+id+"/status",{
+
+method:"PATCH",
+
+headers:{
+
+Authorization:"Bearer "+token,
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+status:status
+
+})
+
+});
+
+let data=await res.json();
+
+if(res.ok){
+
+alert("Status Updated");
+
+loadAdminOrders();
+
+loadOrders();
+
+}else{
+
+alert(data.detail);
+
+}
+
+}
+
+async function loadNearby(position){
+
+let lat=position.coords.latitude;
+
+let lon=position.coords.longitude;
+
+let res=await fetch(
+
+API+"/restaurants/nearby?lat="+lat+"&lon="+lon+"&radius_km=20"
+
+);
+
+let data=await res.json();
+
+showRestaurants(data);
+
+}
+
+</script>
+

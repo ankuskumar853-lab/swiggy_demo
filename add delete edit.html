@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>todo app</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>todo app</h1>
+
+    <div class="input-box">
+        <input type="text" id="task-input" placeholder="enter task"/>
+        <button id="add-button">Add</button>
+    </div>
+
+    <ul id="task-list"></ul>
+</div>
+
+<script>
+    const taskinput = document.getElementById("task-input");
+    const addbutton = document.getElementById("add-button");
+    const tasklist = document.getElementById("task-list");
+
+    let editIndex = null;
+
+    // ADD TASK
+    addbutton.addEventListener("click", () => {
+        const task = taskinput.value.trim();
+        if (task === "") return;
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        if (editIndex === null) {
+            tasks.push(task);   // NEW ADD
+        } else {
+            tasks[editIndex] = task;  // EDIT SAVE
+            editIndex = null;
+        }
+
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+
+        taskinput.value = "";
+        addbutton.textContent = "Add";
+
+        showtasks();
+    });
+
+    // SHOW TASKS
+    function showtasks() {
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        tasklist.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+
+            const li = document.createElement("li");
+            li.textContent = task + " ";
+
+            // EDIT BUTTON
+            const editbutton = document.createElement("button");
+            editbutton.textContent = "Edit";
+
+            editbutton.addEventListener("click", () => {
+                taskinput.value = task;
+                editIndex = index;
+                addbutton.textContent = "Save";
+            });
+
+            // DELETE BUTTON
+            const deletebutton = document.createElement("button");
+            deletebutton.textContent = "Delete";
+
+            deletebutton.addEventListener("click", () => {
+                tasks.splice(index, 1);
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+                showtasks();
+            });
+
+            li.appendChild(editbutton);
+            li.appendChild(deletebutton);
+
+            tasklist.appendChild(li);
+        });
+    }
+
+    showtasks();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+</head>
+<body>
+
+    <h1>Task Manager</h1>
+
+    <script>
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function addTask(task) {
+            tasks.push(task);
+            saveTasks();
+            console.log("Task Added");
+        }
+
+        function viewTasks() {
+            console.log("All Tasks:");
+
+            tasks.forEach((task, index) => {
+                console.log(index + ": " + task);
+            });
+        }
+
+        function deleteTask(index) {
+            if (index >= 0 && index < tasks.length) {
+                tasks.splice(index, 1);
+                saveTasks();
+                console.log("Task Deleted");
+            }
+        }
+
+        function editTask(index, newTask) {
+            if (index >= 0 && index < tasks.length) {
+                tasks[index] = newTask;
+                saveTasks();
+                console.log("Task Updated");
+            }
+        }
+
+        // Testing
+        addTask("Learn JavaScript");
+        addTask("Build Project");
+
+        viewTasks();
+
+    </script>
+
+</body>
+</html>

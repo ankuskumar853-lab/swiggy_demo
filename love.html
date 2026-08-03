@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I ❤️ Love You</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background:linear-gradient(135deg,#ff9ecf,#ffd6e7,#fff0f6);
+    font-family:Arial,sans-serif;
+}
+
+h1{
+    font-size:45px;
+    color:#ff0066;
+    text-shadow:2px 2px 8px white;
+    margin-bottom:40px;
+    animation:zoom 2s infinite alternate;
+}
+
+@keyframes zoom{
+    from{transform:scale(1);}
+    to{transform:scale(1.08);}
+}
+
+.buttons{
+    position:relative;
+    width:300px;
+    height:120px;
+}
+
+button{
+    width:120px;
+    padding:15px;
+    font-size:22px;
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    transition:.3s;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+#yes{
+    background:#00c853;
+    color:white;
+    position:absolute;
+    left:10px;
+}
+
+#yes:hover{
+    transform:scale(1.08);
+}
+
+#no{
+    background:#ff1744;
+    color:white;
+    position:fixed;
+    left:170px;
+    top:200px;
+    touch-action:none;
+}
+
+#message{
+    display:none;
+    text-align:center;
+    margin-top:40px;
+    animation:pop 1s;
+}
+
+#message h2{
+    font-size:60px;
+    color:#ff0066;
+    text-shadow:0 0 20px white;
+}
+
+#message p{
+    font-size:26px;
+    margin-top:10px;
+}
+
+@keyframes pop{
+    from{transform:scale(0);}
+    to{transform:scale(1);}
+}
+
+.heart,.flower{
+    position:fixed;
+    top:-40px;
+    font-size:25px;
+    animation:fall linear infinite;
+    z-index:999;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 I LOVE YOU 💖</h1>
+
+<div class="buttons">
+    <button id="yes" onclick="love()">YES ❤️</button>
+    <button id="no">NO 😜</button>
+</div>
+
+<div id="message">
+    <h2>❤️ I LOVE YOU TOO ❤️</h2>
+    <p>🌹 You Made My Day 🌹</p>
+</div>
+
+<script>
+
+const no = document.getElementById("no");
+
+function moveButton(){
+
+    const btnWidth = no.offsetWidth;
+    const btnHeight = no.offsetHeight;
+
+    const maxX = window.innerWidth - btnWidth - 10;
+    const maxY = window.innerHeight - btnHeight - 10;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    no.style.left = x + "px";
+    no.style.top = y + "px";
+}
+
+// desktop
+no.addEventListener("mouseover", moveButton);
+
+// mobile
+no.addEventListener("touchstart", function(e){
+    e.preventDefault();
+    moveButton();
+});
+
+// extra safety
+no.addEventListener("click", moveButton);
+
+function love(){
+
+document.getElementById("message").style.display="block";
+
+for(let i=0;i<80;i++){
+
+let item=document.createElement("div");
+
+item.className=Math.random()>0.5?"heart":"flower";
+
+item.innerHTML=Math.random()>0.5?"❤️":"🌸";
+
+item.style.left=Math.random()*100+"vw";
+
+item.style.animationDuration=(Math.random()*3+3)+"s";
+
+item.style.fontSize=(20+Math.random()*25)+"px";
+
+document.body.appendChild(item);
+
+setTimeout(()=>{
+item.remove();
+},7000);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
