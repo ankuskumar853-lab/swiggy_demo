@@ -1,0 +1,24 @@
+{
+  "name": "index.html",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ankuskumar853-lab/swiggy_demo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ankuskumar853-lab/swiggy_demo/issues"
+  },
+  "homepage": "https://github.com/ankuskumar853-lab/swiggy_demo#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
